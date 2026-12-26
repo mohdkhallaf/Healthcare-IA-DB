@@ -1,0 +1,6 @@
+dim_governorate (GovernorateID) ──< fact_utilization (GovernorateID) >── dim_service (ServiceID)
+                                              │
+                                              └──< dim_patient (PatientID)
+
+  fact_forecast (MonthKey, GovernorateID) ── standalone monthly time-series for the Tour & Forecast chart
+  dim_insights (InsightID, Category)      ── standalone storytelling board metadata
