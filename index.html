@@ -583,6 +583,65 @@
       </div>`;
     log.scrollTop = log.scrollHeight;
   }
+  // ── DYNAMIC CSV LOADER ──────────────────────────────────────────
+  async function loadCSV(path) {
+    const res = await fetch(path);
+    const text = await res.text();
+    const [headerLine, ...lines] = text.trim().split('\n');
+    const headers = headerLine.split(',');
+    return lines.map(line => {
+      // Handles quoted strings that contain commas
+      const values = line.match(/(".*?"|[^",]+)(?=\s*,|\s*$)/g) || [];
+      const obj = {};
+      headers.forEach((h, i) => {
+        obj[h.trim()] = (values[i] || '').replace(/^"|"$/g, '').trim();
+      });
+      return obj;
+    });
+  }
+
+  async function initData() {
+    try {
+      const [govRows, insightRows] = await Promise.all([
+        loadCSV('./data/dim_governorate.csv'),
+        loadCSV('./data/dim_insights.csv')
+      ]);
+
+      // 1. Update the glowing Egypt map hubs (Tab 3)
+      if (govRows.length) {
+        hubs.length = 0;
+        govRows.forEach(g => {
+          hubs.push({
+            name: g.GovernorateName,
+            x: Number(g.MapX),
+            y: Number(g.MapY),
+            val: Number(g.BaseGlowVal)
+          });
+        });
+      }
+
+      // 2. Update the Clinical Insights board (Tab 5)
+      if (insightRows.length) {
+        insights.length = 0;
+        insightRows.forEach(ins => {
+          insights.push({
+            tag: ins.Category,
+            color: ins.AccentColor,
+            title: ins.Headline,
+            kpi: ins.KPIValue,
+            action: ins.RecommendedAction
+          });
+        });
+        renderInsights(0);
+      }
+
+      console.log('CSVs loaded:', { hubs, insights });
+    } catch (err) {
+      console.warn('Could not load CSVs (using fallback hardcoded data):', err);
+    }
+  }
+
+  initData();
 </script>
 </body>
 </html>
