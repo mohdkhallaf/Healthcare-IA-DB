@@ -70,4 +70,519 @@
 
     /* Controls / Buttons */
     .btn {
-      background: rgba(255,
+      background: rgba(255,255,255,0.07); color: var(--text); border: 1px solid var(--border);
+      padding: 7px 14px; border-radius: 18px; cursor: pointer; font-size: 12px; font-weight: 600;
+      transition: all 0.2s;
+    }
+    .btn:hover { background: rgba(255,255,255,0.14); }
+    .btn.primary { background: var(--cyan); color: #050b18; border-color: var(--cyan); }
+
+    /* TAB 1: 3D Flip Cards */
+    .carousel-wrap { display: flex; flex-direction: column; align-items: center; gap: 22px; }
+    .card-row { display: flex; gap: 24px; justify-content: center; flex-wrap: wrap; width: 100%; }
+    .scene { width: 340px; height: 210px; perspective: 1100px; cursor: pointer; }
+    .flip-card {
+      width: 100%; height: 100%; position: relative;
+      transform-style: preserve-3d; transition: transform 0.75s cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+    .flip-card.is-flipped { transform: rotateY(180deg); }
+    .face {
+      position: absolute; inset: 0; backface-visibility: hidden; border-radius: 18px; padding: 22px;
+      border: 1px solid rgba(255,255,255,0.16); box-shadow: 0 20px 45px rgba(0,0,0,0.45);
+      display: flex; flex-direction: column; justify-content: space-between;
+    }
+    .face.back { transform: rotateY(180deg); background: linear-gradient(135deg, #0f172a, #1e293b); display: grid; grid-template-columns: 1fr 1fr; gap: 10px; align-content: center; }
+    .c-badge { font-size: 10px; letter-spacing: 2px; text-transform: uppercase; opacity: 0.85; }
+    .c-title { font-size: 22px; font-weight: 700; margin-top: 4px; }
+    .kpi-mini { background: rgba(255,255,255,0.06); padding: 10px; border-radius: 10px; }
+    .kpi-mini .lbl { font-size: 10px; color: var(--muted); }
+    .kpi-mini .val { font-size: 16px; font-weight: 700; margin-top: 2px; }
+    .kpi-strip { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 14px; width: 100%; }
+    .kpi-box { text-align: center; padding: 16px; }
+    .kpi-box .num { font-size: 26px; font-weight: 700; color: var(--cyan); }
+    .kpi-box .lbl { font-size: 12px; color: var(--muted); margin-top: 4px; }
+
+    /* TAB 2: Morphing Particle Canvas */
+    .canvas-box { display: flex; flex-direction: column; align-items: center; gap: 14px; }
+    #particleCanvas { width: 100%; max-width: 960px; height: 420px; border-radius: 14px; background: radial-gradient(circle at center, #0e2040, #050b18); }
+
+    /* TAB 3: Glowing Egypt Map + Timeline */
+    .util-grid { display: grid; grid-template-columns: 1.2fr 1fr; gap: 20px; }
+    @media (max-width: 900px) { .util-grid { grid-template-columns: 1fr; } }
+    #egyptCanvas { width: 100%; height: 360px; border-radius: 12px; background: radial-gradient(circle at 55% 45%, #0e2245, #050b18); }
+
+    /* TAB 4: Risk Animated Bars + Ambient Wave */
+    .risk-wrap { position: relative; overflow: hidden; min-height: 380px; }
+    #waveCanvas { position: absolute; bottom: 0; left: 0; width: 100%; height: 140px; pointer-events: none; opacity: 0.45; }
+    .bar-row { margin-bottom: 16px; position: relative; z-index: 2; }
+    .bar-head { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 6px; }
+    .bar-track { height: 14px; background: rgba(255,255,255,0.07); border-radius: 10px; overflow: hidden; }
+    .bar-fill { height: 100%; border-radius: 10px; transition: width 0.65s cubic-bezier(0.22, 1, 0.36, 1), background 0.4s; }
+
+    /* TAB 5: Insights Storytelling */
+    .insight-grid { display: grid; grid-template-columns: 320px 1fr; gap: 18px; }
+    @media (max-width: 850px) { .insight-grid { grid-template-columns: 1fr; } }
+    .insight-item {
+      padding: 12px 14px; border-radius: 10px; border: 1px solid var(--border);
+      margin-bottom: 10px; cursor: pointer; transition: all 0.2s;
+    }
+    .insight-item:hover, .insight-item.active { background: rgba(56, 189, 248, 0.12); border-color: var(--cyan); }
+    .tag { display: inline-block; font-size: 10px; font-weight: 700; padding: 2px 8px; border-radius: 10px; text-transform: uppercase; margin-bottom: 5px; }
+
+    /* TAB 6: Ask AI (EN / AR RTL) */
+    .chat-layout { display: grid; grid-template-columns: 240px 1fr; gap: 18px; }
+    @media (max-width: 800px) { .chat-layout { grid-template-columns: 1fr; } }
+    .chat-box { display: flex; flex-direction: column; height: 410px; }
+    .chat-log { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; padding-right: 6px; }
+    .msg { max-width: 85%; padding: 12px 15px; border-radius: 14px; font-size: 13px; line-height: 1.5; }
+    .msg.user { align-self: flex-end; background: rgba(56, 189, 248, 0.2); border: 1px solid rgba(56, 189, 248, 0.35); }
+    .msg.ai { align-self: flex-start; background: rgba(255,255,255,0.06); border: 1px solid var(--border); }
+    .sql-block {
+      margin-top: 8px; padding: 8px 10px; border-radius: 8px;
+      background: #020617; color: #7dd3fc; font-family: monospace; font-size: 11px; display: none;
+    }
+    .chat-input-row { display: flex; gap: 8px; margin-top: 12px; }
+    .chat-input-row input {
+      flex: 1; background: rgba(15, 29, 56, 0.9); border: 1px solid var(--border);
+      color: #fff; padding: 10px 14px; border-radius: 10px; font-size: 13px;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="brand"><span class="brand-dot"></span> Health Intelligence</div>
+  <nav>
+    <button class="nav-btn active" onclick="switchTab('services', this)">Services</button>
+    <button class="nav-btn" onclick="switchTab('patients', this)">Patients</button>
+    <button class="nav-btn" onclick="switchTab('utilization', this)">Utilization</button>
+    <button class="nav-btn" onclick="switchTab('risk', this)">Risk</button>
+    <button class="nav-btn" onclick="switchTab('insights', this)">Insights</button>
+    <button class="nav-btn" onclick="switchTab('ai', this)">Ask AI</button>
+  </nav>
+  <div class="slicers">
+    <select id="regionFilter" onchange="applyGlobalFilter()">
+      <option value="All">All Governorates</option>
+      <option value="PortSaid">Port Said</option>
+      <option value="Suez">Suez</option>
+      <option value="Ismailia">Ismailia</option>
+      <option value="SouthSinai">South Sinai</option>
+      <option value="Luxor">Luxor</option>
+      <option value="Aswan">Aswan</option>
+    </select>
+  </div>
+</header>
+
+<main>
+  <!-- TAB 1: SERVICES (3D Flip Cards) -->
+  <section id="tab-services" class="tab-panel active">
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+      <div>
+        <div class="panel-title">Clinical Service Tiers</div>
+        <div class="panel-sub">Click any card to flip in 3D for operational KPIs, or auto-cycle.</div>
+      </div>
+      <div style="display:flex; gap:8px;">
+        <button class="btn primary" id="autoFlipBtn" onclick="toggleAutoFlip()">▶ Play Auto-Flip</button>
+      </div>
+    </div>
+
+    <div class="carousel-wrap" style="margin-top:18px;">
+      <div class="card-row">
+        <!-- Card 1 -->
+        <div class="scene" onclick="this.querySelector('.flip-card').classList.toggle('is-flipped')">
+          <div class="flip-card">
+            <div class="face" style="background:linear-gradient(135deg,#0284c7,#0c4a6e);">
+              <div><div class="c-badge">Tier 1 • Outpatient</div><div class="c-title">Cardiology Hub</div></div>
+              <div style="font-size:12px; opacity:0.85;">Click to flip KPIs ↻</div>
+            </div>
+            <div class="face back">
+              <div class="kpi-mini"><div class="lbl">Monthly Visits</div><div class="val" style="color:var(--cyan)">14,280</div></div>
+              <div class="kpi-mini"><div class="lbl">Avg Wait</div><div class="val">18 min</div></div>
+              <div class="kpi-mini"><div class="lbl">30d Readmit</div><div class="val" style="color:var(--orange)">6.4%</div></div>
+              <div class="kpi-mini"><div class="lbl">Satisfaction</div><div class="val" style="color:var(--green)">94.2%</div></div>
+            </div>
+          </div>
+        </div>
+        <!-- Card 2 -->
+        <div class="scene" onclick="this.querySelector('.flip-card').classList.toggle('is-flipped')">
+          <div class="flip-card">
+            <div class="face" style="background:linear-gradient(135deg,#7c3aed,#2e1065);">
+              <div><div class="c-badge">Tier 2 • Specialty</div><div class="c-title">Dental & Oral Care</div></div>
+              <div style="font-size:12px; opacity:0.85;">Click to flip KPIs ↻</div>
+            </div>
+            <div class="face back">
+              <div class="kpi-mini"><div class="lbl">Monthly Visits</div><div class="val" style="color:var(--cyan)">9,410</div></div>
+              <div class="kpi-mini"><div class="lbl">Avg Wait</div><div class="val">12 min</div></div>
+              <div class="kpi-mini"><div class="lbl">Claim Denial</div><div class="val" style="color:var(--amber)">4.1%</div></div>
+              <div class="kpi-mini"><div class="lbl">Satisfaction</div><div class="val" style="color:var(--green)">96.8%</div></div>
+            </div>
+          </div>
+        </div>
+        <!-- Card 3 -->
+        <div class="scene" onclick="this.querySelector('.flip-card').classList.toggle('is-flipped')">
+          <div class="flip-card">
+            <div class="face" style="background:linear-gradient(135deg,#059669,#064e3b);">
+              <div><div class="c-badge">Tier 3 • Acute</div><div class="c-title">Emergency Care</div></div>
+              <div style="font-size:12px; opacity:0.85;">Click to flip KPIs ↻</div>
+            </div>
+            <div class="face back">
+              <div class="kpi-mini"><div class="lbl">Monthly Visits</div><div class="val" style="color:var(--cyan)">18,950</div></div>
+              <div class="kpi-mini"><div class="lbl">Triage Avg</div><div class="val">7 min</div></div>
+              <div class="kpi-mini"><div class="lbl">30d Readmit</div><div class="val" style="color:var(--rose)">9.2%</div></div>
+              <div class="kpi-mini"><div class="lbl">Satisfaction</div><div class="val" style="color:var(--green)">89.5%</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="kpi-strip">
+        <div class="glass kpi-box"><div class="num" id="kpiVisits">42,640</div><div class="lbl">Total Monthly Visits</div></div>
+        <div class="glass kpi-box"><div class="num" style="color:var(--green)">93.5%</div><div class="lbl">Avg Patient Satisfaction</div></div>
+        <div class="glass kpi-box"><div class="num" style="color:var(--orange)">5.8%</div><div class="lbl">Claim Denial Rate</div></div>
+        <div class="glass kpi-box"><div class="num" style="color:var(--cyan)">12.3 min</div><div class="lbl">Avg Wait Time</div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 2: PATIENTS (Morphing Particle Matrix) -->
+  <section id="tab-patients" class="tab-panel">
+    <div class="panel-title">Patient Cohort Dynamics</div>
+    <div class="panel-sub">1,800 live Canvas particles smoothly morphing between readmission risk, age clusters, and full population grid.</div>
+    <div class="glass canvas-box">
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button class="btn primary" onclick="setParticleMode('risk', this)">How many might readmit?</button>
+        <button class="btn" onclick="setParticleMode('age', this)">Who are they (Age)?</button>
+        <button class="btn" onclick="setParticleMode('grid', this)">All Patients Grid</button>
+      </div>
+      <canvas id="particleCanvas" width="960" height="420"></canvas>
+      <div id="particleLegend" style="font-size:12px; color:var(--muted);">🟢 Low Risk (60%) &nbsp;•&nbsp; 🟡 Medium Risk (25%) &nbsp;•&nbsp; 🔴 High Readmission Risk (15%)</div>
+    </div>
+  </section>
+
+  <!-- TAB 3: UTILIZATION (Glowing Egypt Map + Timeline) -->
+  <section id="tab-utilization" class="tab-panel">
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
+      <div>
+        <div class="panel-title">Regional Utilization & Forecast</div>
+        <div class="panel-sub">Glowing Egypt governorate intensity paired with monthly actuals and dashed forecast.</div>
+      </div>
+      <button class="btn primary" id="tourBtn" onclick="toggleMonthTour()">▶ Play Month Tour</button>
+    </div>
+
+    <div class="util-grid">
+      <div class="glass">
+        <div style="font-size:13px; color:var(--muted); margin-bottom:8px;">Active Period: <strong id="tourMonthLabel" style="color:var(--cyan);">Dec 2026 (Forecast)</strong></div>
+        <canvas id="egyptCanvas" width="600" height="360"></canvas>
+      </div>
+      <div class="glass" style="display:flex; flex-direction:column; justify-content:space-between;">
+        <div>
+          <div style="font-size:14px; font-weight:700; margin-bottom:12px;">Monthly Claims Volume (EGP Millions)</div>
+          <svg id="timelineSvg" viewBox="0 0 420 220" style="width:100%; height:220px;">
+            <polyline fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="1" points="20,190 400,190"/>
+            <path d="M20,170 L85,152 L150,140 L215,118 L280,104 L280,190 L20,190 Z" fill="rgba(56,189,248,0.14)"/>
+            <polyline fill="none" stroke="#38bdf8" stroke-width="3" points="20,170 85,152 150,140 215,118 280,104"/>
+            <polyline fill="none" stroke="#facc15" stroke-width="2.5" stroke-dasharray="6,5" points="280,104 340,86 400,72"/>
+            <circle id="activeDot" cx="400" cy="72" r="6" fill="#facc15"/>
+            <text x="20" y="210" fill="#94a3b8" font-size="11">Jul</text>
+            <text x="150" y="210" fill="#94a3b8" font-size="11">Sep</text>
+            <text x="275" y="210" fill="#94a3b8" font-size="11">Nov</text>
+            <text x="382" y="210" fill="#facc15" font-size="11">Jan '27</text>
+          </svg>
+        </div>
+        <div style="font-size:12px; color:var(--muted);">Solid cyan = Actual claims • Dashed amber = Forecasted utilization</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 4: RISK (Animated Bars + Ambient Wave) -->
+  <section id="tab-risk" class="tab-panel">
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
+      <div>
+        <div class="panel-title">Clinical & Revenue Risk</div>
+        <div class="panel-sub">Toggle between 30-day readmission rates and claim denial rates across departments.</div>
+      </div>
+      <div style="display:flex; gap:8px;">
+        <button class="btn primary" onclick="setRiskMode('readmit', this)">30-Day Readmission</button>
+        <button class="btn" onclick="setRiskMode('denial', this)">Claim Denial Rate</button>
+      </div>
+    </div>
+
+    <div class="glass risk-wrap">
+      <div id="riskBars"></div>
+      <canvas id="waveCanvas" width="1100" height="140"></canvas>
+    </div>
+  </section>
+
+  <!-- TAB 5: INSIGHTS (Storytelling Board) -->
+  <section id="tab-insights" class="tab-panel">
+    <div class="panel-title">Actionable Clinical Insights</div>
+    <div class="panel-sub">Select a headline to inspect the supporting KPI and recommended operational action.</div>
+    <div class="insight-grid">
+      <div id="insightList"></div>
+      <div class="glass" id="insightDetail"></div>
+    </div>
+  </section>
+
+  <!-- TAB 6: ASK AI (Bilingual EN / العربية RTL) -->
+  <section id="tab-ai" class="tab-panel">
+    <div class="panel-title">Ask AI Copilot</div>
+    <div class="panel-sub">Simulated bilingual English / Arabic (RTL) clinical analytics assistant with optional SQL preview.</div>
+    <div class="chat-layout">
+      <div class="glass">
+        <div style="font-size:12px; color:var(--muted); margin-bottom:8px;">Language / اللغة</div>
+        <div style="display:flex; gap:8px; margin-bottom:16px;">
+          <button class="btn primary" id="langEn" onclick="setLang('en')">English</button>
+          <button class="btn" id="langAr" onclick="setLang('ar')">العربية</button>
+        </div>
+        <div style="font-size:12px; color:var(--muted); margin-bottom:8px;">Quick Prompts</div>
+        <button class="btn" style="width:100%; text-align:left; margin-bottom:8px;" onclick="askSample('Which department has the highest denial rate?')">Highest denial rate?</button>
+        <button class="btn" style="width:100%; text-align:left;" onclick="askSample('Show monthly readmission trend')">Readmission trend?</button>
+      </div>
+
+      <div class="glass chat-box" id="chatContainer">
+        <div class="chat-log" id="chatLog">
+          <div class="msg ai">Hello! Ask me about claims denials, 30-day readmissions, or regional utilization. Toggle Arabic on the left to test RTL mode.</div>
+        </div>
+        <div class="chat-input-row">
+          <input id="chatInput" type="text" placeholder="Ask a healthcare analytics question..." onkeydown="if(event.key==='Enter') sendChat()" />
+          <button class="btn primary" onclick="sendChat()">Send</button>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+  // Navigation
+  function switchTab(id, btn) {
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById('tab-' + id).classList.add('active');
+    btn.classList.add('active');
+  }
+
+  function applyGlobalFilter() {
+    const r = document.getElementById('regionFilter').value;
+    const map = {
+      All: '42,640',
+      PortSaid: '8,920',
+      Suez: '7,450',
+      Ismailia: '9,180',
+      SouthSinai: '4,210',
+      Luxor: '6,840',
+      Aswan: '6,040'
+    };
+    document.getElementById('kpiVisits').textContent = map[r];
+  }
+
+  // TAB 1: Auto-flip cards
+  let flipTimer = null;
+  function toggleAutoFlip() {
+    const btn = document.getElementById('autoFlipBtn');
+    const cards = document.querySelectorAll('.flip-card');
+    if (flipTimer) {
+      clearInterval(flipTimer); flipTimer = null; btn.textContent = '▶ Play Auto-Flip';
+    } else {
+      btn.textContent = '⏸ Pause Auto-Flip';
+      flipTimer = setInterval(() => cards.forEach(c => c.classList.toggle('is-flipped')), 2600);
+    }
+  }
+
+  // TAB 2: Morphing Particle Matrix
+  const pCanvas = document.getElementById('particleCanvas');
+  const pCtx = pCanvas.getContext('2d');
+  const dots = Array.from({length: 1800}, (_, i) => ({
+    x: Math.random() * 960, y: Math.random() * 420, tx: 0, ty: 0,
+    group: i % 100 < 60 ? 0 : (i % 100 < 85 ? 1 : 2), color: '#38bdf8'
+  }));
+
+  function setParticleMode(mode, btn) {
+    if (btn) {
+      btn.parentElement.querySelectorAll('.btn').forEach(b => b.classList.remove('primary'));
+      btn.classList.add('primary');
+    }
+    const legend = document.getElementById('particleLegend');
+    if (mode === 'risk') legend.textContent = '🟢 Low Risk (60%)  •  🟡 Medium Risk (25%)  •  🔴 High Readmission Risk (15%)';
+    if (mode === 'age') legend.textContent = '🔵 18–35 yrs  •  🟣 36–55 yrs  •  🟢 56+ yrs (Chronic Care)';
+    if (mode === 'grid') legend.textContent = 'Showing all 1,800 sampled patient records';
+
+    dots.forEach((d, i) => {
+      if (mode === 'grid') {
+        const cols = 60;
+        d.tx = 45 + (i % cols) * 14.8;
+        d.ty = 30 + Math.floor(i / cols) * 12;
+        d.color = '#38bdf8';
+      } else if (mode === 'risk') {
+        const centers = [210, 520, 790];
+        const radii = [108, 72, 56];
+        const colors = ['#4ade80', '#facc15', '#fb7185'];
+        const ang = Math.random() * Math.PI * 2;
+        const rad = Math.sqrt(Math.random()) * radii[d.group];
+        d.tx = centers[d.group] + Math.cos(ang) * rad;
+        d.ty = 210 + Math.sin(ang) * rad;
+        d.color = colors[d.group];
+      } else {
+        const bx = 200 + d.group * 270;
+        const bh = [170, 290, 220][d.group];
+        d.tx = bx + (Math.random() - 0.5) * 140;
+        d.ty = 370 - Math.random() * bh;
+        d.color = ['#60a5fa', '#a78bfa', '#34d399'][d.group];
+      }
+    });
+  }
+  function animParticles() {
+    pCtx.clearRect(0, 0, 960, 420);
+    for (const d of dots) {
+      d.x += (d.tx - d.x) * 0.08; d.y += (d.ty - d.y) * 0.08;
+      pCtx.fillStyle = d.color;
+      pCtx.beginPath(); pCtx.arc(d.x, d.y, 2.2, 0, Math.PI * 2); pCtx.fill();
+    }
+    requestAnimationFrame(animParticles);
+  }
+  setParticleMode('risk'); animParticles();
+
+  // TAB 3: Glowing Egypt Governorate Map + Tour
+  const eCanvas = document.getElementById('egyptCanvas');
+  const eCtx = eCanvas.getContext('2d');
+  const hubs = [
+    { name: 'Port Said',   x: 342, y: 82,  val: 34 },
+    { name: 'Ismailia',    x: 346, y: 112, val: 32 },
+    { name: 'Suez',        x: 344, y: 142, val: 28 },
+    { name: 'South Sinai', x: 392, y: 174, val: 20 },
+    { name: 'Luxor',       x: 332, y: 248, val: 26 },
+    { name: 'Aswan',       x: 338, y: 292, val: 24 }
+  ];
+  let pulse = 0, tourIdx = 4, tourTimer = null;
+  const tourMonths = ['Jul 2026', 'Sep 2026', 'Nov 2026', 'Dec 2026 (Forecast)', 'Jan 2027 (Forecast)'];
+  const tourPts = [[20,170],[150,140],[280,104],[340,86],[400,72]];
+
+  function drawEgypt() {
+    pulse += 0.04;
+    eCtx.clearRect(0, 0, 600, 360);
+    // Stylized silhouette outline
+    eCtx.strokeStyle = 'rgba(56,189,248,0.28)'; eCtx.lineWidth = 2;
+    eCtx.beginPath(); eCtx.moveTo(150,65); eCtx.lineTo(390,65); eCtx.lineTo(420,310); eCtx.lineTo(150,310); eCtx.closePath(); eCtx.stroke();
+    hubs.forEach((h, i) => {
+      const r = (h.val * (0.6 + tourIdx * 0.12)) + Math.sin(pulse + i) * 4;
+      const g = eCtx.createRadialGradient(h.x, h.y, 2, h.x, h.y, r);
+      g.addColorStop(0, 'rgba(56,189,248,0.95)'); g.addColorStop(1, 'rgba(56,189,248,0)');
+      eCtx.fillStyle = g; eCtx.beginPath(); eCtx.arc(h.x, h.y, r, 0, Math.PI * 2); eCtx.fill();
+      eCtx.fillStyle = '#fff'; eCtx.beginPath(); eCtx.arc(h.x, h.y, 3.5, 0, Math.PI * 2); eCtx.fill();
+      eCtx.fillStyle = '#cbd5e1'; eCtx.font = '11px Segoe UI'; eCtx.fillText(h.name, h.x + 8, h.y + 4);
+    });
+    requestAnimationFrame(drawEgypt);
+  }
+  drawEgypt();
+
+  function toggleMonthTour() {
+    const btn = document.getElementById('tourBtn');
+    if (tourTimer) { clearInterval(tourTimer); tourTimer = null; btn.textContent = '▶ Play Month Tour'; return; }
+    btn.textContent = '⏸ Pause Tour';
+    tourTimer = setInterval(() => {
+      tourIdx = (tourIdx + 1) % tourMonths.length;
+      document.getElementById('tourMonthLabel').textContent = tourMonths[tourIdx];
+      const dot = document.getElementById('activeDot');
+      dot.setAttribute('cx', tourPts[tourIdx][0]); dot.setAttribute('cy', tourPts[tourIdx][1]);
+    }, 1500);
+  }
+
+  // TAB 4: Animated Risk Bars + Ambient Wave
+  const riskData = {
+    readmit: [
+      { dept: 'Emergency Care', val: 9.2, max: 15, color: '#fb7185' },
+      { dept: 'Cardiology', val: 6.4, max: 15, color: '#fb923c' },
+      { dept: 'Orthopedics', val: 4.8, max: 15, color: '#facc15' },
+      { dept: 'Dental & Oral Care', val: 1.9, max: 15, color: '#4ade80' }
+    ],
+    denial: [
+      { dept: 'Orthopedics', val: 11.4, max: 15, color: '#fb7185' },
+      { dept: 'Cardiology', val: 7.8, max: 15, color: '#fb923c' },
+      { dept: 'Emergency Care', val: 5.2, max: 15, color: '#facc15' },
+      { dept: 'Dental & Oral Care', val: 4.1, max: 15, color: '#4ade80' }
+    ]
+  };
+  function setRiskMode(mode, btn) {
+    if (btn) {
+      btn.parentElement.querySelectorAll('.btn').forEach(b => b.classList.remove('primary'));
+      btn.classList.add('primary');
+    }
+    const container = document.getElementById('riskBars');
+    container.innerHTML = riskData[mode].map(r => `
+      <div class="bar-row">
+        <div class="bar-head"><span>${r.dept}</span><strong>${r.val}%</strong></div>
+        <div class="bar-track"><div class="bar-fill" style="width:${(r.val/r.max)*100}%; background:${r.color};"></div></div>
+      </div>`).join('');
+  }
+  setRiskMode('readmit');
+
+  const wCanvas = document.getElementById('waveCanvas');
+  const wCtx = wCanvas.getContext('2d');
+  let wt = 0;
+  function drawWave() {
+    wt += 0.03; wCtx.clearRect(0, 0, 1100, 140);
+    for (let x = 0; x < 1100; x += 22) {
+      for (let y = 0; y < 4; y++) {
+        const py = 55 + y * 18 + Math.sin(x * 0.012 + wt + y) * 14;
+        wCtx.fillStyle = 'rgba(56,189,248,0.5)';
+        wCtx.beginPath(); wCtx.arc(x, py, 2, 0, Math.PI * 2); wCtx.fill();
+      }
+    }
+    requestAnimationFrame(drawWave);
+  }
+  drawWave();
+
+  // TAB 5: Insights Storytelling
+  const insights = [
+    { tag: 'Reduce Denials', color: '#fb7185', title: 'Prior-auth gaps drive 62% of Orthopedics denials', kpi: '11.4% Denial Rate', action: 'Deploy automated FHIR eligibility checks 24h before scheduled procedures.' },
+    { tag: 'Improve Care', color: '#fb923c', title: 'Cardiology 30d readmissions spike in 56+ cohort', kpi: '6.4% Readmission', action: 'Enroll discharged patients in 7-day telehealth follow-up calls.' },
+    { tag: 'Plan Capacity', color: '#38bdf8', title: 'Port Said & Ismailia hubs hit 91% evening slot utilization', kpi: '+18% MoM Demand', action: 'Extend outpatient shifts by 2 hours on Sunday–Tuesday.' }
+  ];
+  function renderInsights(activeIdx = 0) {
+    document.getElementById('insightList').innerHTML = insights.map((ins, i) => `
+      <div class="insight-item ${i===activeIdx?'active':''}" onclick="renderInsights(${i})">
+        <div class="tag" style="background:${ins.color}22; color:${ins.color};">${ins.tag}</div>
+        <div style="font-size:13px; font-weight:600;">${ins.title}</div>
+      </div>`).join('');
+    const cur = insights[activeIdx];
+    document.getElementById('insightDetail').innerHTML = `
+      <div class="tag" style="background:${cur.color}22; color:${cur.color};">${cur.tag}</div>
+      <h3 style="margin:6px 0 12px; font-size:20px;">${cur.title}</h3>
+      <div style="font-size:32px; font-weight:700; color:${cur.color}; margin-bottom:14px;">${cur.kpi}</div>
+      <div style="font-size:13px; color:var(--muted); margin-bottom:6px;">Recommended Action</div>
+      <p style="font-size:14px; line-height:1.6;">${cur.action}</p>`;
+  }
+  renderInsights(0);
+
+  // TAB 6: Bilingual EN / AR Chat
+  let chatLang = 'en';
+  function setLang(l) {
+    chatLang = l;
+    document.getElementById('langEn').classList.toggle('primary', l==='en');
+    document.getElementById('langAr').classList.toggle('primary', l==='ar');
+    document.getElementById('chatContainer').dir = l === 'ar' ? 'rtl' : 'ltr';
+    document.getElementById('chatInput').placeholder = l === 'ar' ? 'اكتب سؤالك عن بيانات الرعاية الصحية...' : 'Ask a healthcare analytics question...';
+  }
+  function askSample(q) { document.getElementById('chatInput').value = q; sendChat(); }
+  function sendChat() {
+    const inp = document.getElementById('chatInput');
+    const txt = inp.value.trim(); if (!txt) return;
+    const log = document.getElementById('chatLog');
+    log.innerHTML += `<div class="msg user">${txt}</div>`;
+    inp.value = '';
+    const id = 'sql_' + Date.now();
+    const reply = chatLang === 'ar'
+      ? `أعلى معدل رفض مطالبات هو في قسم العظام بنسبة <strong>11.4%</strong>، يليه القلب بنسبة <strong>7.8%</strong>.`
+      : `Orthopedics has the highest claim denial rate at <strong>11.4%</strong>, followed by Cardiology at <strong>7.8%</strong>.`;
+    log.innerHTML += `
+      <div class="msg ai">
+        ${reply}
+        <div style="margin-top:8px;">
+          <button class="btn" style="font-size:10px; padding:3px 8px;" onclick="const s=document.getElementById('${id}'); s.style.display=s.style.display==='block'?'none':'block';">Show SQL</button>
+          <div id="${id}" class="sql-block">SELECT department, ROUND(AVG(denied_flag)*100,1) AS denial_pct FROM claims GROUP BY 1 ORDER BY 2 DESC;</div>
+        </div>
+      </div>`;
+    log.scrollTop = log.scrollHeight;
+  }
+</script>
+</body>
+</html>
