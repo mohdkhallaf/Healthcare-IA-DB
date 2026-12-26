@@ -1,0 +1,4 @@
+InsightID,Category,AccentColor,Headline,KPIValue,RecommendedAction
+INS_01,Reduce Denials,#fb7185,"Prior-auth gaps drive 62% of Orthopedics denials","11.4% Denial Rate","Deploy automated FHIR eligibility checks 24h before scheduled procedures."
+INS_02,Improve Care,#fb923c,"Cardiology 30d readmissions spike in 56+ cohort","6.4% Readmission","Enroll discharged patients in 7-day telehealth follow-up calls."
+INS_03,Plan Capacity,#38bdf8,"Port Said & Ismailia hubs hit 91% evening slot utilization","+18% MoM Demand","Extend outpatient shifts by 2 hours on Sunday–Tuesday."
