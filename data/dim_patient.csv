@@ -1,0 +1,11 @@
+PatientID,GovernorateID,AgeBand,ChronicFlag,RiskLevel,PrimaryDept
+PAT_1001,GOV_PS,56+,Yes,High,Cardiology
+PAT_1002,GOV_IS,36-55,No,Low,Dental
+PAT_1003,GOV_SZ,18-35,No,Low,Emergency
+PAT_1004,GOV_SS,56+,Yes,Medium,Cardiology
+PAT_1005,GOV_LX,36-55,Yes,High,Emergency
+PAT_1006,GOV_AS,18-35,No,Low,Dental
+PAT_1007,GOV_PS,36-55,No,Medium,Orthopedics
+PAT_1008,GOV_IS,56+,Yes,High,Cardiology
+PAT_1009,GOV_SZ,36-55,No,Low,Dental
+PAT_1010,GOV_LX,56+,Yes,Medium,Orthopedics
