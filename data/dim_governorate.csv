@@ -1,0 +1,7 @@
+GovernorateID,GovernorateName,RegionGroup,MapX,MapY,BaseGlowVal,UHI_Phase
+GOV_PS,Port Said,Canal Zone,342,82,34,Phase 1
+GOV_IS,Ismailia,Canal Zone,346,112,32,Phase 1
+GOV_SZ,Suez,Canal Zone,344,142,28,Phase 1
+GOV_SS,South Sinai,Sinai,392,174,20,Phase 1
+GOV_LX,Luxor,Upper Egypt,332,248,26,Phase 1
+GOV_AS,Aswan,Upper Egypt,338,292,24,Phase 1
