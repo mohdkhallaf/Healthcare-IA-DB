@@ -146,6 +146,29 @@
       flex: 1; background: rgba(15, 29, 56, 0.9); border: 1px solid var(--border);
       color: #fff; padding: 10px 14px; border-radius: 10px; font-size: 13px;
     }
+
+    /* TAB 7: Definitions & Ownership Modal */
+    .def-table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 10px; }
+    .def-table th, .def-table td { text-align: left; padding: 12px 14px; border-bottom: 1px solid var(--border); }
+    .def-table th { color: var(--cyan); font-size: 11px; text-transform: uppercase; letter-spacing: 0.8px; }
+    .def-table code { background: rgba(56,189,248,0.12); color: #7dd3fc; padding: 2px 6px; border-radius: 5px; font-size: 12px; }
+    .info-btn {
+      background: none; border: none; color: var(--muted); cursor: pointer;
+      font-size: 13px; margin-left: 5px; vertical-align: middle; transition: color 0.2s;
+    }
+    .info-btn:hover { color: var(--cyan); }
+    .def-modal-bg {
+      position: fixed; inset: 0; background: rgba(2, 6, 23, 0.72); backdrop-filter: blur(6px);
+      display: none; align-items: center; justify-content: center; z-index: 200; padding: 16px;
+    }
+    .def-modal-bg.open { display: flex; }
+    .def-modal {
+      max-width: 460px; width: 100%; background: #0c1a33; border: 1px solid var(--cyan);
+      border-radius: 16px; padding: 22px; box-shadow: 0 25px 60px rgba(0,0,0,0.6);
+    }
+    .def-meta { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; font-size: 12px; }
+    .def-meta div { background: rgba(255,255,255,0.05); padding: 10px; border-radius: 8px; }
+    .def-meta span { display: block; color: var(--muted); font-size: 10px; text-transform: uppercase; margin-bottom: 3px; }
   </style>
 </head>
 <body>
@@ -159,6 +182,7 @@
     <button class="nav-btn" onclick="switchTab('risk', this)">Risk</button>
     <button class="nav-btn" onclick="switchTab('insights', this)">Insights</button>
     <button class="nav-btn" onclick="switchTab('ai', this)">Ask AI</button>
+    <button class="nav-btn" onclick="switchTab('definitions', this)">Definitions</button>
   </nav>
   <div class="slicers">
     <select id="regionFilter" onchange="applyGlobalFilter()">
@@ -236,10 +260,22 @@
       </div>
 
       <div class="kpi-strip">
-        <div class="glass kpi-box"><div class="num" id="kpiVisits">42,640</div><div class="lbl">Total Monthly Visits</div></div>
-        <div class="glass kpi-box"><div class="num" style="color:var(--green)">93.5%</div><div class="lbl">Avg Patient Satisfaction</div></div>
-        <div class="glass kpi-box"><div class="num" style="color:var(--orange)">5.8%</div><div class="lbl">Claim Denial Rate</div></div>
-        <div class="glass kpi-box"><div class="num" style="color:var(--cyan)">12.3 min</div><div class="lbl">Avg Wait Time</div></div>
+        <div class="glass kpi-box">
+          <div class="num" id="kpiVisits">42,640</div>
+          <div class="lbl">Total Monthly Visits <button class="info-btn" onclick="openDef('visits')" title="View KPI definition">ⓘ</button></div>
+        </div>
+        <div class="glass kpi-box">
+          <div class="num" style="color:var(--green)">93.5%</div>
+          <div class="lbl">Avg Patient Satisfaction <button class="info-btn" onclick="openDef('satisfaction')" title="View KPI definition">ⓘ</button></div>
+        </div>
+        <div class="glass kpi-box">
+          <div class="num" style="color:var(--orange)">5.8%</div>
+          <div class="lbl">Claim Denial Rate <button class="info-btn" onclick="openDef('denial')" title="View KPI definition">ⓘ</button></div>
+        </div>
+        <div class="glass kpi-box">
+          <div class="num" style="color:var(--cyan)">12.3 min</div>
+          <div class="lbl">Avg Wait Time <button class="info-btn" onclick="openDef('wait')" title="View KPI definition">ⓘ</button></div>
+        </div>
       </div>
     </div>
   </section>
@@ -350,6 +386,45 @@
       </div>
     </div>
   </section>
+
+  <!-- TAB 7: DEFINITIONS & OWNERSHIP -->
+  <section id="tab-definitions" class="tab-panel">
+    <div class="panel-title">KPI Definitions & Ownership</div>
+    <div class="panel-sub">Single agreed formula, source table, refresh cadence, and accountable owner for every metric.</div>
+    <div class="glass" style="overflow-x:auto;">
+      <table class="def-table">
+        <thead>
+          <tr>
+            <th>KPI</th>
+            <th>Agreed Formula</th>
+            <th>Data Source</th>
+            <th>Refresh Schedule</th>
+            <th>Owner</th>
+          </tr>
+        </thead>
+        <tbody id="defTableBody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- KPI Definition Tooltip Modal -->
+  <div class="def-modal-bg" id="defModalBg" onclick="if(event.target===this) closeDef()">
+    <div class="def-modal">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <h3 id="defModalTitle" style="font-size:18px; color:var(--cyan);"></h3>
+        <button class="btn" onclick="closeDef()" style="padding:4px 10px;">✕</button>
+      </div>
+      <div style="margin-top:12px; font-size:13px; color:#e2e8f0;">
+        <div style="font-size:10px; color:var(--muted); text-transform:uppercase; margin-bottom:4px;">Formula</div>
+        <code id="defModalFormula" style="display:block; background:#020617; padding:10px; border-radius:8px; color:#7dd3fc;"></code>
+      </div>
+      <div class="def-meta">
+        <div><span>Data Source</span><strong id="defModalSource"></strong></div>
+        <div><span>Refresh Schedule</span><strong id="defModalRefresh"></strong></div>
+        <div style="grid-column:span 2;"><span>Accountable Owner</span><strong id="defModalOwner"></strong></div>
+      </div>
+    </div>
+  </div>
 </main>
 
 <script>
@@ -583,14 +658,76 @@
       </div>`;
     log.scrollTop = log.scrollHeight;
   }
-  // ── DYNAMIC CSV LOADER ──────────────────────────────────────────
+
+  // TAB 7: KPI DEFINITIONS & OWNERSHIP
+  const kpiDefinitions = {
+    visits: {
+      name: 'Total Monthly Visits',
+      formula: 'COUNT(DISTINCT VisitID) WHERE Status = "Completed"',
+      source: 'fact_utilization.csv (EMR Encounter Log)',
+      refresh: 'Daily • 06:00 AM EET',
+      owner: 'Operations Director — Canal Zone & Upper Egypt'
+    },
+    satisfaction: {
+      name: 'Avg Patient Satisfaction',
+      formula: 'AVG(SurveyScore) / 5.0 * 100 (Excludes blank responses)',
+      source: 'Patient Survey Form (RTL Arabic App)',
+      refresh: 'Weekly • Sunday 07:00 AM EET',
+      owner: 'Patient Experience Lead'
+    },
+    denial: {
+      name: 'Claim Denial Rate',
+      formula: 'SUM(ClaimsDenied) / SUM(ClaimsSubmitted) * 100',
+      source: 'fact_utilization.csv (UHI Claims Gateway)',
+      refresh: 'Daily • 05:30 AM EET',
+      owner: 'Revenue Cycle Manager'
+    },
+    readmit: {
+      name: '30-Day Readmission Rate',
+      formula: 'COUNT(Readmit30d = 1) / COUNT(Total Discharges) * 100',
+      source: 'fact_utilization.csv (ADT Discharge Feed)',
+      refresh: 'Daily • 06:00 AM EET',
+      owner: 'Chief Medical Officer (CMO)'
+    },
+    wait: {
+      name: 'Avg Wait Time',
+      formula: 'AVG(DATEDIFF(MINUTE, CheckInTime, ConsultStartTime))',
+      source: 'fact_utilization.csv (Queue Management)',
+      refresh: 'Hourly (Live API in prod)',
+      owner: 'Outpatient Clinic Supervisor'
+    }
+  };
+
+  document.getElementById('defTableBody').innerHTML = Object.values(kpiDefinitions).map(d => `
+    <tr>
+      <td><strong>${d.name}</strong></td>
+      <td><code>${d.formula}</code></td>
+      <td>${d.source}</td>
+      <td>${d.refresh}</td>
+      <td>${d.owner}</td>
+    </tr>`).join('');
+
+  function openDef(key) {
+    const d = kpiDefinitions[key];
+    if (!d) return;
+    document.getElementById('defModalTitle').textContent = d.name;
+    document.getElementById('defModalFormula').textContent = d.formula;
+    document.getElementById('defModalSource').textContent = d.source;
+    document.getElementById('defModalRefresh').textContent = d.refresh;
+    document.getElementById('defModalOwner').textContent = d.owner;
+    document.getElementById('defModalBg').classList.add('open');
+  }
+  function closeDef() {
+    document.getElementById('defModalBg').classList.remove('open');
+  }
+
+  // DYNAMIC CSV LOADER
   async function loadCSV(path) {
     const res = await fetch(path);
     const text = await res.text();
     const [headerLine, ...lines] = text.trim().split('\n');
     const headers = headerLine.split(',');
     return lines.map(line => {
-      // Handles quoted strings that contain commas
       const values = line.match(/(".*?"|[^",]+)(?=\s*,|\s*$)/g) || [];
       const obj = {};
       headers.forEach((h, i) => {
@@ -607,7 +744,6 @@
         loadCSV('./data/dim_insights.csv')
       ]);
 
-      // 1. Update the glowing Egypt map hubs (Tab 3)
       if (govRows.length) {
         hubs.length = 0;
         govRows.forEach(g => {
@@ -620,7 +756,6 @@
         });
       }
 
-      // 2. Update the Clinical Insights board (Tab 5)
       if (insightRows.length) {
         insights.length = 0;
         insightRows.forEach(ins => {
